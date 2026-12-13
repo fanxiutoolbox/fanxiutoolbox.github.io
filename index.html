@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科研返修工具箱（Fanxiu Toolbox）— 参考文献核验与投稿返修开源辅助工具</title>
+  <meta name="description" content="科研论文参考文献规范核验脚本（Python 3 零依赖）与 SCI/SSCI 投稿前双盲脱敏及审稿回复自查清单（开源精简 20 条）。">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">科研返修工具箱 <span>Fanxiu Toolbox</span></a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#tools">开源工具</a>
+        <a href="#checklist">开源自查清单</a>
+        <a href="#support">项目维护与支持</a>
+        <a href="https://github.com/fanxiutoolbox/fanxiutoolbox.github.io" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <span class="hero-badge">MIT 开源 · 零第三方依赖 · 科研自查辅助</span>
+        <h1>科研返修工具箱（Fanxiu Toolbox）</h1>
+        <p class="hero-subtitle">
+          科研论文参考文献规范核验与投稿返修开源辅助工具。提供可本地离线运行的 BibTeX 自查脚本，以及免费开放阅读的 SCI/SSCI 投稿前双盲脱敏与审稿回复自查清单。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#tools">查看 BibTeX 核验脚本</a>
+          <a class="btn btn-outline" href="#checklist">阅读 20 条返修自查清单</a>
+          <a class="btn btn-outline" href="https://afdian.com/a/fanxiutoolbox" target="_blank" rel="noopener noreferrer">爱发电项目支持主页</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Module 01 · Open-Source Utility</div>
+          <h2>免费开源工具：BibTeX 参考文献规范核验脚本（<code class="inline-code">tools/ref_check.py</code>）</h2>
+          <p class="section-desc">
+            仅使用 Python 3 标准库编写，无需安装任何第三方依赖包，可直接用于投稿前本地自查或接入论文编译前检查流程。
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="card">
+            <h3>1. 重复 Citation Key 冲突检测</h3>
+            <p>精准定位完全重复的引用键（ERROR），并提示仅大小写不同的条目冲突（WARNING），避免编译引用错位。</p>
+          </div>
+          <div class="card">
+            <h3>2. 必填字段与空字段校验</h3>
+            <p>按文献类型校验 <code class="inline-code">author/editor</code>、<code class="inline-code">title</code>、<code class="inline-code">year</code>，以及 <code class="inline-code">journal</code>、<code class="inline-code">booktitle</code> 等出版载体字段。</p>
+          </div>
+          <div class="card">
+            <h3>3. DOI 格式基本合规性检查</h3>
+            <p>检测 <code class="inline-code">10.xxxx/...</code> 结构规范性、空格及末尾误带标点，并自动提醒剥离 <code class="inline-code">https://doi.org/</code> 等冗余前缀。</p>
+          </div>
+          <div class="card">
+            <h3>4. 年份异常与占位符筛查</h3>
+            <p>识别早于 1900 或大于当前年份 + 1 的越界年份、非纯数字年份以及未替换的 <code class="inline-code">TBD / TODO</code> 占位文本，支持导出 Markdown 报告。</p>
+          </div>
+        </div>
+
+        <div class="code-block-wrap">
+          <div class="code-label">命令行用法</div>
+<pre><code># 1. 克隆仓库并执行基础规范检测（零第三方依赖）
+git clone https://github.com/fanxiutoolbox/fanxiutoolbox.github.io.git
+cd fanxiutoolbox.github.io
+python3 tools/ref_check.py examples/sample_refs.bib
+
+# 2. 导出 Markdown 格式核验报告
+python3 tools/ref_check.py examples/sample_refs.bib --format markdown -o ref_report.md</code></pre>
+        </div>
+
+        <div class="code-block-wrap">
+          <div class="code-label">示例运行输出（基于 <code class="inline-code">examples/sample_refs.bib</code> 演示样例实测）</div>
+<pre><code>====================================================================
+参考文献 BibTeX 规范核验报告 | 文件: examples/sample_refs.bib
+扫描条目: 8 条 | 错误(ERROR): 8 | 警告(WARNING): 2 | 提示(INFO): 2
+====================================================================
+01. [ERROR] 第 31 行 | 条目 `demo_missing_fields` (MISSING_FIELD): 缺少必填字段 `year`
+02. [ERROR] 第 31 行 | 条目 `demo_missing_fields` (MISSING_FIELD): `@article` 条目缺少必填字段 `journal`（或 `journaltitle`）
+03. [ERROR] 第 38 行 | 条目 `demo_chen2024_workflow` (DUPLICATE_KEY): citation key `demo_chen2024_workflow` 重复（首次出现于第 9 行）
+04. [ERROR] 第 47 行 | 条目 `demo_bad_doi_format` (INVALID_DOI): DOI `10.5555/bad doi space.` 格式不合规（包含空格、末尾带有标点符号、不符合 `10.&lt;4~9位数字&gt;/&lt;后缀&gt;` 基本格式）
+05. [WARNING] 第 47 行 | 条目 `demo_bad_doi_format` (DOI_PREFIX): DOI 字段包含 URL 或标签前缀（`https://doi.org/10.5555/bad doi space.`），建议按 BibTeX 规范仅写 `10.5555/bad doi space.`
+06. [ERROR] 第 56 行 | 条目 `demo_ancient_year` (INVALID_YEAR): 年份 `1850` 异常（合法参考范围：1900–2027）
+07. [ERROR] 第 65 行 | 条目 `demo_future_and_placeholder` (MISSING_FIELD): 缺少必填字段 `author`
+08. [ERROR] 第 65 行 | 条目 `demo_future_and_placeholder` (INVALID_YEAR): 年份 `2099` 异常（合法参考范围：1900–2027）
+09. [WARNING] 第 65 行 | 条目 `demo_future_and_placeholder` (PLACEHOLDER): 字段 `journal` 疑似包含未替换占位词（`Proceedings Notes TBD`）
+10. [INFO] 第 65 行 | 条目 `demo_future_and_placeholder` (MISSING_DOI): 未提供 `doi` 字段，投稿前建议补充以便审稿人与编辑核对文献
+11. [ERROR] 第 72 行 | 条目 `demo_missing_booktitle` (MISSING_FIELD): `@inproceedings` 条目缺少必填字段 `booktitle`
+12. [INFO] 第 72 行 | 条目 `demo_missing_booktitle` (MISSING_DOI): 未提供 `doi` 字段，投稿前建议补充以便审稿人与编辑核对文献
+--------------------------------------------------------------------
+核验结论: 发现 8 项 ERROR，建议在投稿或编译前优先修正。</code></pre>
+        </div>
+
+        <div class="meta-links">
+          <a href="./tools/ref_check.py" target="_blank" rel="noopener noreferrer">查看脚本源码 (tools/ref_check.py)</a>
+          <a href="./examples/sample_refs.bib" target="_blank" rel="noopener noreferrer">查看演示样例 (examples/sample_refs.bib)</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="checklist" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Module 02 · Open Checklist</div>
+          <h2>《SCI/SSCI 投稿前双盲脱敏与审稿回复自查清单（开源精简 20 条）》</h2>
+          <p class="section-desc">
+            以下 20 条清单一律免费开放阅读与勾选自查。建议你在投稿上传系统前与返修提交前逐项核对，避免形式审查退回或双盲泄密。
+          </p>
+        </div>
+
+        <div class="checklist-toolbar">
+          <span class="checklist-progress" id="progressText">自查进度：已完成 0 / 20 项</span>
+          <button type="button" class="checklist-reset" id="resetChecklist">清空勾选</button>
+        </div>
+
+        <div class="checklist-group">
+          <h3>一、双盲评审隐私与匿名脱敏（第 1–5 条）</h3>
+          <ul class="checklist-items">
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">1. 清理正文与页眉页脚中的作者身份线索</span>
+                  <span class="item-desc">核查标题页之外的全文、页眉、页脚与脚注，确保匿名审稿稿件未遗留作者姓名、邮箱、电话、ORCID 或个人主页链接。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">2. 脱敏单位、城市与伦理批号关联信息</span>
+                  <span class="item-desc">将文中具体院校、医院、实验室全称及可反推身份的基金号、伦理审批机构名称统一替换为匿名占位符（如 [Institution Blinded for Review]）。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">3. 遮蔽或移除源码仓库、网盘与数据集直链</span>
+                  <span class="item-desc">对含个人或团队账号名的 GitHub、Gitee、OSF、Figshare 链接进行匿名化处理，或改用期刊允许的匿名评审链接。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">4. 清除 Word / PDF / LaTeX 文件元数据与批注痕迹</span>
+                  <span class="item-desc">清除文档属性中的作者名（Author）、单位（Company）、最近修改者及隐藏批注；LaTeX 稿件关闭 \author、\thanks 及 \hypersetup{pdfauthor=...}。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">5. 自引文献改为客观第三人称表述</span>
+                  <span class="item-desc">避免使用“As we previously showed in [12]”等暴露团队延续工作的第一人称写法，统一改为客观第三人称表述。</span>
+                </span>
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <div class="checklist-group">
+          <h3>二、审稿意见拆解与逐条回复规范（第 6–10 条）</h3>
+          <ul class="checklist-items">
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">6. 逐句编号建立完整的审稿意见台账</span>
+                  <span class="item-desc">将学术编辑（AE/EIC）及每位审稿人的每条意见拆分到最小可验证问题单元，避免把多问合一的长段落笼统回应而漏答子问题。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">7. 采用“态度致谢—直接结论—改动说明—原文定位”四段式结构</span>
+                  <span class="item-desc">每条回复先给出明确的是/否或采纳方案结论，再说明补充分析与依据，最后附具体页码、节号或行号定位。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">8. 回复信中直接嵌入修改后段落原文</span>
+                  <span class="item-desc">将修改后的段落以独立引文块直接贴入 Response Letter，让审稿人无需反复切换对照 PDF 即可完成核阅。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">9. 对不采纳或暂无法补充的意见保持有理有据的克制回应</span>
+                  <span class="item-desc">遇实验条件或方法边界以外的建议时，先肯定其视角价值，再用文献、数据边界或统计前提客观解释，并在 Limitations 中坦诚说明。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">10. 统一 Response Letter 与正文之间的术语、符号及编号</span>
+                  <span class="item-desc">核查回复信中提及的 Figure/Table/Equation/Section 编号是否与最终修改稿完全一致，防止删增图表后出现编号错位。</span>
+                </span>
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <div class="checklist-group">
+          <h3>三、文稿修改痕迹、数据与图表核对（第 11–16 条）</h3>
+          <ul class="checklist-items">
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">11. 输出高亮修订稿（Marked-up）与干净定稿（Clean）双版本</span>
+                  <span class="item-desc">按期刊要求准备带明确修订标注的对比版本及不含任何批注标记的干净定稿。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">12. 复核摘要、正文、表格与图注的数值全口径一致</span>
+                  <span class="item-desc">重点比对样本量 n、均值与标准差、置信区间、p 值及百分比加和，确保返修重跑分析后全文数值同步更新。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">13. 验证图表分辨率、字号可读性与色盲友好配色</span>
+                  <span class="item-desc">确认矢量图或高分位图（≥ 300 dpi）在单双栏缩放后坐标轴与图例清晰可辨，避免依赖纯红绿对比区分关键组别。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">14. 运行参考文献规范核验，清理重复 key、缺字段与死链</span>
+                  <span class="item-desc">使用 tools/ref_check.py 对 .bib 文件执行扫描，清除重复条目、缺失刊名/年卷页码及不合规 DOI。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">15. 核查新增文献在正文与文末列表的双向闭环</span>
+                  <span class="item-desc">确保返修期间新增引用文献均已列入 References，正文引用标号或作者年份拼写与文末清单 100% 一一对应。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">16. 检查统计报告完整度与显著性标注说明</span>
+                  <span class="item-desc">确认图中星号或字母标注均在图注中写明具体统计检验方法、双侧/单侧口径及样本量信息。</span>
+                </span>
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <div class="checklist-group">
+          <h3>四、投稿材料包完整性与学术规范底线（第 17–20 条）</h3>
+          <ul class="checklist-items">
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">17. 逐项对齐投稿系统文件清单</span>
+                  <span class="item-desc">核对 Cover Letter、Response to Reviewers、Revised Manuscript（Tracked &amp; Clean）、独立图件及补充材料是否按目标刊命名规范上传齐全。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">18. 核对署名顺序、单位与利益冲突/基金声明一致性</span>
+                  <span class="item-desc">确认所有共同作者均已知悉终版返修稿件，投稿系统填报信息与 Title Page、CRediT 贡献声明及利益冲突（COI）声明一致。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">19. 数据与代码可用性声明按实际公开状态如实填写</span>
+                  <span class="item-desc">确保 Data/Code Availability 声明中所列仓库链接、访问方式与受限说明真实可查，不作虚假公开承诺。</span>
+                </span>
+              </label>
+            </li>
+            <li class="checklist-item">
+              <label>
+                <input type="checkbox" class="ck-box">
+                <span>
+                  <span class="item-title">20. 遵守期刊 AI 工具使用与披露政策（如适用）</span>
+                  <span class="item-desc">若过程中按期刊允许范围使用了合规辅助工具，应查阅目标期刊最新 Author Guidelines 按要求如实披露，作者对全部科学内容负最终责任。</span>
+                </span>
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <div class="meta-links">
+          <a href="./checklists/revision_checklist.md" target="_blank" rel="noopener noreferrer">查看 Markdown 清单原文 (checklists/revision_checklist.md)</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Module 03 · Project Support</div>
+          <h2>项目维护与支持（Afdian）</h2>
+          <p class="section-desc">
+            本项目开源脚本与精简版自查清单持续面向科研社区免费开放维护。
+          </p>
+        </div>
+
+        <div class="support-box">
+          <p>
+            完整版实战手册与持续更新工具包支持见爱发电官方主页：
+          </p>
+          <div class="support-url">https://afdian.com/a/fanxiutoolbox</div>
+          <div>
+            <a class="btn btn-primary" href="https://afdian.com/a/fanxiutoolbox" target="_blank" rel="noopener noreferrer">
+              前往爱发电官方主页支持本项目
+            </a>
+          </div>
+          <div class="integrity-note">
+            <strong>适用边界与学术规范声明：</strong>本工具箱仅用于科研作者本人开展参考文献规范核验、双盲脱敏自查与审稿回复流程整理，严格恪守学术伦理与各期刊投稿政策。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Copyright &copy; 2026 Fanxiu Toolbox Contributors · MIT License</div>
+      <div class="footer-links">
+        <a href="https://github.com/fanxiutoolbox" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
+        <a href="https://github.com/fanxiutoolbox/fanxiutoolbox.github.io" target="_blank" rel="noopener noreferrer">项目源码仓库</a>
+        <a href="https://afdian.com/a/fanxiutoolbox" target="_blank" rel="noopener noreferrer">爱发电支持主页</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var boxes = document.querySelectorAll('.ck-box');
+      var progressText = document.getElementById('progressText');
+      var resetBtn = document.getElementById('resetChecklist');
+      var total = boxes.length;
+
+      function updateProgress() {
+        var checked = 0;
+        for (var i = 0; i < boxes.length; i++) {
+          var item = boxes[i].closest('.checklist-item');
+          if (boxes[i].checked) {
+            checked += 1;
+            if (item) item.classList.add('is-checked');
+          } else if (item) {
+            item.classList.remove('is-checked');
+          }
+        }
+        progressText.textContent = '自查进度：已完成 ' + checked + ' / ' + total + ' 项';
+      }
+
+      for (var i = 0; i < boxes.length; i++) {
+        boxes[i].addEventListener('change', updateProgress);
+      }
+
+      resetBtn.addEventListener('click', function () {
+        for (var j = 0; j < boxes.length; j++) {
+          boxes[j].checked = false;
+        }
+        updateProgress();
+      });
+    })();
+  </script>
+</body>
+</html>
