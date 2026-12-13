@@ -1,0 +1,76 @@
+% ============================================================================
+% Fanxiu Toolbox - BibTeX 规范核验演示样例 (Demo Entries Only)
+% 说明：以下 8 条目均为格式检测教学演示样例，用于展示脚本对正常条目、
+%       重复 citation key、缺失必填字段、DOI 异常与年份越界的检出效果，
+%       不代表真实已发表文献结论。
+% ============================================================================
+
+% 1. 正常期刊文章条目（格式完全合规）
+@article{demo_chen2024_workflow,
+  author  = {Chen, Ming and Lin, Yue},
+  title   = {Structured Checklist Workflows for Manuscript Revision Quality Control},
+  journal = {Journal of Academic Formatting Demo},
+  year    = {2024},
+  volume  = {18},
+  number  = {3},
+  pages   = {102--115},
+  doi     = {10.5555/demo.2024.1021}
+}
+
+% 2. 正常会议论文条目（含 booktitle，完整合规）
+@inproceedings{demo_wang2025_parser,
+  author    = {Wang, Hao and Zhao, Qi},
+  title     = {Lightweight BibTeX Consistency Checks Using Standard Libraries},
+  booktitle = {Proceedings of the Demo Workshop on Scholarly Tools},
+  year      = {2025},
+  pages     = {45--52},
+  doi       = {10.5555/demo.2025.0045}
+}
+
+% 3. 缺失必填字段示例（@article 缺少 journal 与 year）
+@article{demo_missing_fields,
+  author = {Li, Wei},
+  title  = {Incomplete Journal Entry Missing Venue and Publication Year},
+  doi    = {10.5555/demo.2023.0881}
+}
+
+% 4. 重复 citation key 示例（与第 1 条 demo_chen2024_workflow 完全重复）
+@article{demo_chen2024_workflow,
+  author  = {Chen, Ming and Zhou, Fang},
+  title   = {Duplicate Citation Key Demonstration Entry},
+  journal = {Journal of Academic Formatting Demo},
+  year    = {2024},
+  doi     = {10.5555/demo.2024.9999}
+}
+
+% 5. DOI 含 URL 前缀与空格示例（同时缺失 @article 的 doi 规范后缀）
+@article{demo_bad_doi_format,
+  author  = {Sun, Jie},
+  title   = {Improper DOI Prefix and Whitespace Demonstration},
+  journal = {Open Research Methods Demo},
+  year    = {2023},
+  doi     = {https://doi.org/10.5555/bad doi space.}
+}
+
+% 6. 年份异常示例（早于 1900 年）
+@article{demo_ancient_year,
+  author  = {Gu, Lan},
+  title   = {Out-of-Range Early Publication Year Demonstration},
+  journal = {Historical Typography Notes Demo},
+  year    = {1850},
+  doi     = {10.5555/demo.1850.0001}
+}
+
+% 7. 未来异常年份 + 缺失 author 示例（年份大于当前年+1 且包含占位符）
+@article{demo_future_and_placeholder,
+  title   = {Future Publication Year and Placeholder Demonstration},
+  journal = {Proceedings Notes TBD},
+  year    = {2099}
+}
+
+% 8. 会议论文缺失 booktitle 且缺少 DOI 提示示例
+@inproceedings{demo_missing_booktitle,
+  author = {He, Ping},
+  title  = {Conference Entry Without Booktitle Field},
+  year   = {2026}
+}
